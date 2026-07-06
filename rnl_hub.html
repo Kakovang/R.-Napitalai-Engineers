@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RNL Hub — Content & Social Media Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#0B2545;--navy-deep:#061830;--gold:#F2C419;--gold-deep:#D9A800;
+    --cream:#F7F5F0;--text:#1A1A1A;--muted:#65707D;--white:#fff;
+    --border:rgba(11,37,69,0.1);--success:#1a9e5c;--danger:#d63b3b;
+    --sidebar:220px;
+  }
+  body{font-family:'Inter',sans-serif;color:var(--text);background:var(--cream);font-size:14px;line-height:1.6;min-height:100vh;}
+  button{cursor:pointer;font-family:'Inter',sans-serif;}
+  #login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--navy-deep),var(--navy));}
+  .login-card{background:var(--white);padding:2.5rem 2rem;width:100%;max-width:380px;}
+  .login-logo{display:flex;align-items:center;gap:10px;margin-bottom:2rem;}
+  .login-logo-mark{width:40px;height:40px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--navy-deep);}
+  .login-logo-text{font-family:'Montserrat',sans-serif;font-size:14px;font-weight:800;color:var(--navy);line-height:1.2;}
+  .login-logo-sub{font-size:11px;color:var(--muted);font-weight:400;font-family:'Inter',sans-serif;}
+  .login-card h2{font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:var(--navy);margin-bottom:4px;}
+  .login-card p{color:var(--muted);font-size:12px;margin-bottom:1.5rem;}
+  .form-group{margin-bottom:14px;}
+  .form-group label{display:block;font-size:11px;font-weight:700;color:var(--navy);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:5px;}
+  .form-group input{width:100%;padding:10px 12px;border:1px solid var(--border);font-size:13px;font-family:'Inter',sans-serif;outline:none;color:var(--text);}
+  .form-group input:focus{border-color:var(--gold);}
+  .btn-login{width:100%;background:var(--navy);color:var(--white);padding:12px;font-size:14px;font-weight:700;border:none;margin-top:6px;transition:background 0.2s;}
+  .btn-login:hover{background:var(--gold);color:var(--navy-deep);}
+  .login-hint{text-align:center;font-size:11px;color:var(--muted);margin-top:1rem;}
+  .login-error{background:#fef2f2;border:1px solid #fca5a5;color:var(--danger);font-size:12px;padding:8px 12px;margin-bottom:12px;display:none;}
+  .back-link{display:block;text-align:center;font-size:12px;color:rgba(255,255,255,0.5);margin-top:1rem;text-decoration:none;}
+  .back-link:hover{color:var(--gold);}
+  #app{display:none;min-height:100vh;flex-direction:column;}
+  #app.visible{display:flex;}
+  .topbar{background:var(--navy);color:var(--white);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:56px;border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:50;flex-shrink:0;}
+  .topbar-brand{display:flex;align-items:center;gap:10px;}
+  .topbar-mark{width:32px;height:32px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--navy-deep);}
+  .topbar-name{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;}
+  .topbar-badge{background:var(--gold);color:var(--navy-deep);font-size:10px;font-weight:700;padding:2px 8px;letter-spacing:0.5px;margin-left:4px;}
+  .topbar-right{display:flex;align-items:center;gap:1rem;}
+  .user-pill{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.7);}
+  .user-avatar{width:28px;height:28px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--navy-deep);}
+  .btn-logout{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.7);border:none;padding:5px 12px;font-size:11px;transition:all 0.2s;}
+  .btn-logout:hover{background:var(--danger);color:var(--white);}
+  .app-body{display:flex;flex:1;min-height:0;}
+  .sidebar{width:var(--sidebar);background:var(--navy-deep);display:flex;flex-direction:column;flex-shrink:0;border-right:1px solid rgba(255,255,255,0.06);}
+  .nav-section-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:1.2rem 1rem 0.4rem;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 1rem;color:rgba(255,255,255,0.6);font-size:13px;font-weight:500;cursor:pointer;border-left:3px solid transparent;transition:all 0.15s;}
+  .nav-item:hover{background:rgba(255,255,255,0.05);color:var(--white);}
+  .nav-item.active{background:rgba(242,196,25,0.1);color:var(--gold);border-left-color:var(--gold);}
+  .nav-icon{font-size:15px;width:20px;text-align:center;}
+  .main{flex:1;overflow-y:auto;padding:1.5rem;}
+  .page-header{margin-bottom:1.5rem;}
+  .page-header h1{font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:var(--navy);}
+  .page-header p{font-size:12px;color:var(--muted);margin-top:3px;}
+  .card{background:var(--white);border:1px solid var(--border);padding:1.5rem;margin-bottom:1.2rem;}
+  .card-title{font-weight:700;color:var(--navy);font-size:13px;margin-bottom:1rem;display:flex;align-items:center;gap:6px;}
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+  .stat-card{background:var(--white);border:1px solid var(--border);padding:1rem 1.2rem;border-top:3px solid var(--gold);}
+  .stat-card .num{font-family:'Montserrat',sans-serif;font-size:24px;font-weight:800;color:var(--navy);}
+  .stat-card .lbl{font-size:11px;color:var(--muted);margin-top:3px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:11px;font-weight:700;color:var(--navy);letter-spacing:0.4px;text-transform:uppercase;margin-bottom:5px;}
+  .field input,.field textarea,.field select{width:100%;padding:9px 12px;border:1px solid var(--border);font-size:13px;font-family:'Inter',sans-serif;outline:none;color:var(--text);background:var(--white);}
+  .field textarea{resize:vertical;min-height:90px;}
+  .field input:focus,.field textarea:focus{border-color:var(--gold);}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .type-selector{display:flex;gap:8px;margin-bottom:16px;}
+  .type-btn{flex:1;padding:10px 8px;border:1.5px solid var(--border);background:var(--white);font-size:12px;font-weight:600;color:var(--muted);text-align:center;transition:all 0.15s;cursor:pointer;}
+  .type-btn.selected{border-color:var(--gold);background:#fffbeb;color:var(--navy);}
+  .platforms{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .platform-toggle{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid var(--border);background:var(--white);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;}
+  .platform-toggle.on{border-color:var(--navy);background:var(--navy);color:var(--white);}
+  .platform-fb.on{background:#1877F2;border-color:#1877F2;}
+  .platform-ig.on{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);border-color:#dc2743;}
+  .platform-li.on{background:#0A66C2;border-color:#0A66C2;}
+  .platform-x.on{background:#000;border-color:#000;}
+  .btn-generate{background:var(--gold);color:var(--navy-deep);border:none;padding:10px 20px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;transition:all 0.2s;}
+  .btn-generate:hover{background:var(--gold-deep);}
+  .btn-generate:disabled{opacity:0.6;cursor:not-allowed;}
+  .btn-primary{background:var(--navy);color:var(--white);border:none;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;}
+  .btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--navy);padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;}
+  .btn-sm{padding:6px 14px;font-size:12px;}
+  .content-item{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 0;border-bottom:1px solid var(--border);}
+  .content-item:last-child{border-bottom:none;}
+  .content-item-info{flex:1;}
+  .content-item-title{font-weight:600;color:var(--navy);font-size:13px;}
+  .content-item-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+  .status-pill{font-size:10px;font-weight:700;padding:3px 9px;letter-spacing:0.4px;text-transform:uppercase;}
+  .status-live{background:#dcfce7;color:#16a34a;}
+  .status-draft{background:#fef9c3;color:#92400e;}
+  .status-scheduled{background:#e0f2fe;color:#0369a1;}
+  .item-actions{display:flex;gap:6px;margin-left:1rem;}
+  .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-header{text-align:center;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:4px;}
+  .cal-day{min-height:60px;background:var(--cream);border:1px solid var(--border);padding:4px;font-size:10px;color:var(--muted);}
+  .cal-day.has-post{background:#fffbeb;border-color:var(--gold);}
+  .cal-day-num{font-weight:700;color:var(--navy);margin-bottom:2px;}
+  .cal-post-dot{background:var(--gold);color:var(--navy-deep);font-size:9px;font-weight:700;padding:1px 4px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,0,0,0.2);border-top-color:var(--navy-deep);border-radius:50%;animation:spin 0.7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .tabs{display:flex;gap:0;margin-bottom:1.5rem;border-bottom:2px solid var(--border);}
+  .tab{padding:8px 16px;font-size:13px;font-weight:600;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.15s;cursor:pointer;}
+  .tab.active{color:var(--navy);border-bottom-color:var(--gold);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+  .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--success);color:var(--white);padding:10px 18px;font-size:13px;font-weight:600;z-index:999;transform:translateY(60px);opacity:0;transition:all 0.3s;}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .page{display:none;}
+  .page.active{display:block;}
+  .btn-copy{background:var(--navy);color:var(--white);border:none;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;}
+  .btn-schedule{background:var(--success);color:var(--white);border:none;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-mark">NE</div>
+      <div>
+        <div class="login-logo-text">RNL Hub</div>
+        <div class="login-logo-sub">R. Napitalai Limited</div>
+      </div>
+    </div>
+    <h2>Staff Login</h2>
+    <p>Content &amp; Social Media Management Portal</p>
+    <div class="login-error" id="login-error">Incorrect username or password. Please try again.</div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="e.g. lynette.napitalai" value="admin">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Your password" value="rnl2026">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Sign In to RNL Hub</button>
+    <p class="login-hint">Demo: admin / rnl2026</p>
+  </div>
+  <a href="napitalai_engineers_website.html" class="back-link">← Back to RNL Website</a>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-mark">NE</div>
+      <span class="topbar-name">RNL Hub</span>
+      <span class="topbar-badge">CONTENT &amp; SOCIAL</span>
+    </div>
+    <div class="topbar-right">
+      <div class="user-pill">
+        <div class="user-avatar">LN</div>
+        <span>Lynette Napitalai</span>
+      </div>
+      <a href="napitalai_engineers_website.html" style="color:rgba(255,255,255,0.5);font-size:12px;text-decoration:none;margin-right:4px;">← Website</a>
+      <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <div class="sidebar">
+      <div class="nav-section-label">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">🏠</span> Dashboard</div>
+      <div class="nav-section-label">Content</div>
+      <div class="nav-item" onclick="showPage('new-post',this)"><span class="nav-icon">✏️</span> New Post / Story</div>
+      <div class="nav-item" onclick="showPage('content-library',this)"><span class="nav-icon">📚</span> Content Library</div>
+      <div class="nav-item" onclick="showPage('calendar',this)"><span class="nav-icon">📅</span> Content Calendar</div>
+      <div class="nav-section-label">Social Media</div>
+      <div class="nav-item" onclick="showPage('social',this)"><span class="nav-icon">📲</span> Social Automation</div>
+      <div class="nav-section-label">Website</div>
+      <div class="nav-item" onclick="showPage('projects',this)"><span class="nav-icon">🏗️</span> Projects</div>
+      <div class="nav-item" onclick="showPage('team',this)"><span class="nav-icon">👥</span> Team Profiles</div>
+    </div>
+
+    <div class="main">
+
+      <div class="page active" id="page-dashboard">
+        <div class="page-header"><h1>Good morning, Lynette 👋</h1><p>Here's what's happening with RNL's digital presence today.</p></div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="num">4</div><div class="lbl">Platforms Connected</div></div>
+          <div class="stat-card"><div class="num">3</div><div class="lbl">Posts This Week</div></div>
+          <div class="stat-card"><div class="num">12</div><div class="lbl">Content Drafts</div></div>
+          <div class="stat-card"><div class="num">2</div><div class="lbl">Pending Approval</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;">
+          <div class="card">
+            <div class="card-title"><span>🔔</span> Pending Actions</div>
+            <div class="content-item"><div class="content-item-info"><div class="content-item-title">TVET Project Update ready to post</div><div class="content-item-meta">Generated 2 hours ago · Facebook + LinkedIn</div></div><span class="status-pill status-draft">Draft</span></div>
+            <div class="content-item"><div class="content-item-info"><div class="content-item-title">New Team Profile — Donald Lemeki</div><div class="content-item-meta">Awaiting photo upload</div></div><span class="status-pill status-draft">Incomplete</span></div>
+            <div class="content-item"><div class="content-item-info"><div class="content-item-title">Wharf Project Milestone Post</div><div class="content-item-meta">Scheduled for Friday 4 July · All platforms</div></div><span class="status-pill status-scheduled">Scheduled</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>📡</span> Connected Platforms</div>
+            <div class="content-item"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">📘</span><div class="content-item-info"><div class="content-item-title">Facebook</div><div class="content-item-meta">napitalaiengineers · 2,329 likes</div></div></div><span class="status-pill status-live">Connected</span></div>
+            <div class="content-item"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">📸</span><div class="content-item-info"><div class="content-item-title">Instagram</div><div class="content-item-meta">@napitalaiengineers</div></div></div><span class="status-pill status-draft">Connect</span></div>
+            <div class="content-item"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">💼</span><div class="content-item-info"><div class="content-item-title">LinkedIn</div><div class="content-item-meta">R. Napitalai Limited</div></div></div><span class="status-pill status-draft">Connect</span></div>
+            <div class="content-item"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">𝕏</span><div class="content-item-info"><div class="content-item-title">X (Twitter)</div><div class="content-item-meta">@napitalaieng</div></div></div><span class="status-pill status-draft">Connect</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-new-post">
+        <div class="page-header"><h1>Create New Post / Story</h1><p>Write your content and auto-generate social media posts for all platforms.</p></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;">
+          <div>
+            <div class="card">
+              <div class="card-title"><span>📝</span> Story Details</div>
+              <div style="margin-bottom:12px;">
+                <div style="font-size:11px;font-weight:700;color:var(--navy);letter-spacing:0.4px;text-transform:uppercase;margin-bottom:8px;">Story Type</div>
+                <div class="type-selector">
+                  <button class="type-btn selected" onclick="selectType(this,'Project Update')">🏗️ Project</button>
+                  <button class="type-btn" onclick="selectType(this,'Project Milestone')">🏆 Milestone</button>
+                  <button class="type-btn" onclick="selectType(this,'Team News')">👥 Team News</button>
+                  <button class="type-btn" onclick="selectType(this,'Company News')">📣 Company</button>
+                </div>
+              </div>
+              <div class="field"><label>Story Title</label><input type="text" id="story-title" placeholder="e.g. Kupiano Wharf Rehabilitation Complete"></div>
+              <div class="field"><label>Story Details</label><textarea id="story-body" placeholder="Describe the story, project update, or news in your own words. The more detail you give, the better the social post will be..."></textarea></div>
+              <div class="field-row">
+                <div class="field"><label>Client / Location</label><input type="text" id="story-client" placeholder="e.g. PNG Ports / Kupiano"></div>
+                <div class="field"><label>Project Value (optional)</label><input type="text" id="story-value" placeholder="e.g. K12m"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>📲</span> Post to Platforms</div>
+              <div class="platforms">
+                <button class="platform-toggle platform-fb on" onclick="togglePlatform(this)">📘 Facebook</button>
+                <button class="platform-toggle platform-ig" onclick="togglePlatform(this)">📸 Instagram</button>
+                <button class="platform-toggle platform-li" onclick="togglePlatform(this)">💼 LinkedIn</button>
+                <button class="platform-toggle platform-x" onclick="togglePlatform(this)">𝕏 X</button>
+              </div>
+              <div class="field"><label>Tone</label><select id="post-tone"><option value="professional">Professional</option><option value="celebratory">Celebratory / Milestone</option><option value="informative">Informative</option><option value="community">Community-focused</option></select></div>
+              <button class="btn-generate" id="gen-btn" onclick="generatePost()"><span id="gen-icon">✨</span><span id="gen-text">Auto-Generate Social Posts</span></button>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title"><span>✨</span> AI-Generated Social Posts</div>
+              <p style="font-size:12px;color:var(--muted);margin-bottom:1rem;">Fill in your story details on the left and click Generate. Each platform gets a tailored post ready to review and schedule.</p>
+              <div id="posts-container"><div style="text-align:center;padding:2rem 0;color:var(--muted);"><div style="font-size:32px;margin-bottom:8px;">✨</div><div style="font-size:12px;">Your generated posts will appear here</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-content-library">
+        <div class="page-header"><h1>Content Library</h1><p>All published, scheduled, and draft content.</p></div>
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab(this,'tab-all')">All Content</button>
+          <button class="tab" onclick="switchTab(this,'tab-live')">Live</button>
+          <button class="tab" onclick="switchTab(this,'tab-scheduled')">Scheduled</button>
+          <button class="tab" onclick="switchTab(this,'tab-drafts')">Drafts</button>
+        </div>
+        <div class="tab-panel active" id="tab-all">
+          <div class="card">
+            <div class="content-item"><div class="content-item-info"><div class="content-item-title">TVET Programme — Goroka Technical College Structural Works Complete</div><div class="content-item-meta">Project Update · Facebook, LinkedIn · 28 June 2026</div></div><span class="status-pill status-live">Live</span></div>
+            <div class="content-item"><div class="content-item-info"><div class="content-item-title">Telikom PNG Roll-Out Reaches 50 Sites Milestone</div><div class="content-item-meta">Milestone · All platforms · Scheduled 4 July 2026</div></div><span class="status-pill status-scheduled">Scheduled</span></div>
+            <div class="content-item"><div class="content-item-info"><div class="content-item-title">Welcome to the RNL Team — Donald Lemeki, Project Manager</div><div class="content-item-meta">Team News · Draft · Awaiting photo</div></div><span class="status-pill status-draft">Draft</span></div>
+            <div class="content-item"><div class="content-item-info"><div class="content-item-title">Rabaul Volcanological Observatory Wall — Project Complete</div><div class="content-item-meta">Project Update · Facebook · 15 June 2026</div></div><span class="status-pill status-live">Live</span></div>
+            <div class="content-item"><div class="content-item-info"><div class="content-item-title">RNL is Hiring — Graduate Civil Engineers</div><div class="content-item-meta">Careers · All platforms · 8 June 2026</div></div><span class="status-pill status-live">Live</span></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="tab-live"><div class="card"><p style="color:var(--muted);font-size:13px;">Showing 3 live posts.</p></div></div>
+        <div class="tab-panel" id="tab-scheduled"><div class="card"><p style="color:var(--muted);font-size:13px;">1 post scheduled.</p></div></div>
+        <div class="tab-panel" id="tab-drafts"><div class="card"><p style="color:var(--muted);font-size:13px;">2 drafts in progress.</p></div></div>
+      </div>
+
+      <div class="page" id="page-calendar">
+        <div class="page-header"><h1>Content Calendar — July 2026</h1><p>Visual overview of all scheduled and published posts.</p></div>
+        <div class="card"><div class="calendar-grid" id="cal-grid"></div></div>
+      </div>
+
+      <div class="page" id="page-social">
+        <div class="page-header"><h1>Social Media Automation</h1><p>RNL website events automatically generate social post drafts for your review.</p></div>
+        <div class="card">
+          <div class="card-title"><span>⚡</span> Automation Rules</div>
+          <div class="content-item"><div class="content-item-info"><div class="content-item-title">New Project Added to Website</div><div class="content-item-meta">Auto-generates a project announcement post draft for all selected platforms</div></div><span class="status-pill status-live">Active</span></div>
+          <div class="content-item"><div class="content-item-info"><div class="content-item-title">Project Milestone Marked Complete</div><div class="content-item-meta">Auto-generates a milestone celebration post draft</div></div><span class="status-pill status-live">Active</span></div>
+          <div class="content-item"><div class="content-item-info"><div class="content-item-title">New Team Member Added</div><div class="content-item-meta">Auto-generates a welcome post with staff photo</div></div><span class="status-pill status-live">Active</span></div>
+          <div class="content-item"><div class="content-item-info"><div class="content-item-title">News Article Published</div><div class="content-item-meta">Auto-shares headline + link across all connected platforms</div></div><span class="status-pill status-live">Active</span></div>
+          <div class="content-item"><div class="content-item-info"><div class="content-item-title">Job Vacancy Posted</div><div class="content-item-meta">Auto-generates a careers post for Facebook and LinkedIn</div></div><span class="status-pill status-draft">Paused</span></div>
+        </div>
+        <div class="card" style="background:#fffbeb;border-color:var(--gold);">
+          <div class="card-title"><span>💡</span> How it works</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.7;">When you publish content on the RNL website, this system automatically creates a <strong>draft social media post</strong> tailored for each platform. You review and approve it here before it goes live — you are always in control.</p>
+        </div>
+      </div>
+
+      <div class="page" id="page-projects">
+        <div class="page-header"><h1>Projects</h1><p>Add and update project entries on the RNL website.</p></div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:1rem;"><button class="btn-primary" onclick="showToast('New project form opening...')">+ Add New Project</button></div>
+        <div class="card">
+          <div class="content-item"><div class="content-item-info"><div class="content-item-title">Wharves & Jetties Programme</div><div class="content-item-meta">Maritime · PNG Ports, NMSA · K50m+</div></div><div class="item-actions"><button class="btn-outline btn-sm" onclick="showToast('Opening project editor...')">Edit</button><span class="status-pill status-live">Live</span></div></div>
+          <div class="content-item"><div class="content-item-info"><div class="content-item-title">Telikom PNG Country Roll-Out</div><div class="content-item-meta">Telecommunications · Telikom PNG · K100m+</div></div><div class="item-actions"><button class="btn-outline btn-sm" onclick="showToast('Opening project editor...')">Edit</button><span class="status-pill status-live">Live</span></div></div>
+          <div class="content-item"><div class="content-item-info"><div class="content-item-title">Kumul Dataco Huawei Undersea Fibre Optic Cabling</div><div class="content-item-meta">Infrastructure · Kumul Dataco · K200m+</div></div><div class="item-actions"><button class="btn-outline btn-sm" onclick="showToast('Opening project editor...')">Edit</button><span class="status-pill status-live">Live</span></div></div>
+          <div class="content-item"><div class="content-item-info"><div class="content-item-title">Rabaul Volcanological Observatory</div><div class="content-item-meta">Remedial Works · K50m+</div></div><div class="item-actions"><button class="btn-outline btn-sm" onclick="showToast('Opening project editor...')">Edit</button><span class="status-pill status-live">Live</span></div></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-team">
+        <div class="page-header"><h1>Team Profiles</h1><p>Manage staff profiles shown on the RNL website.</p></div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:1rem;"><button class="btn-primary" onclick="showToast('New team member form opening...')">+ Add Team Member</button></div>
+        <div class="card">
+          <div class="content-item"><div style="display:flex;align-items:center;gap:12px;flex:1;"><div style="width:40px;height:40px;background:var(--navy);display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;font-size:13px;flex-shrink:0;">RN</div><div class="content-item-info"><div class="content-item-title">Mr. Ronald Gesigonimo Napitalai</div><div class="content-item-meta">Principal Engineer · FIEPNG, CPEng</div></div></div><div class="item-actions"><button class="btn-outline btn-sm" onclick="showToast('Opening profile editor...')">Edit</button><span class="status-pill status-live">Live</span></div></div>
+          <div class="content-item"><div style="display:flex;align-items:center;gap:12px;flex:1;"><div style="width:40px;height:40px;background:var(--gold);display:flex;align-items:center;justify-content:center;color:var(--navy-deep);font-weight:700;font-size:13px;flex-shrink:0;">LN</div><div class="content-item-info"><div class="content-item-title">Lynette Relvie Napitalai</div><div class="content-item-meta">Director · R. Napitalai Limited · Photo needed</div></div></div><div class="item-actions"><button class="btn-outline btn-sm" onclick="showToast('Opening profile editor...')">Edit</button><span class="status-pill status-draft">Photo Missing</span></div></div>
+          <div class="content-item"><div style="display:flex;align-items:center;gap:12px;flex:1;"><div style="width:40px;height:40px;background:var(--cream);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;flex-shrink:0;">DL</div><div class="content-item-info"><div class="content-item-title">Donald Lemeki</div><div class="content-item-meta">Project Manager · Photo & bio needed</div></div></div><div class="item-actions"><button class="btn-outline btn-sm" onclick="showToast('Opening profile editor...')">Edit</button><span class="status-pill status-draft">Draft</span></div></div>
+          <div class="content-item"><div style="display:flex;align-items:center;gap:12px;flex:1;"><div style="width:40px;height:40px;background:var(--cream);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px;flex-shrink:0;">+</div><div class="content-item-info"><div class="content-item-title" style="color:var(--muted);">Manager, Finance — [Name Required]</div><div class="content-item-meta">Profile not yet created</div></div></div><div class="item-actions"><button class="btn-primary btn-sm" onclick="showToast('New profile form opening...')">Create</button></div></div>
+          <div class="content-item"><div style="display:flex;align-items:center;gap:12px;flex:1;"><div style="width:40px;height:40px;background:var(--cream);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px;flex-shrink:0;">+</div><div class="content-item-info"><div class="content-item-title" style="color:var(--muted);">Engineer — [Name Required]</div><div class="content-item-meta">Profile not yet created</div></div></div><div class="item-actions"><button class="btn-primary btn-sm" onclick="showToast('New profile form opening...')">Create</button></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let selectedType='Project Update';
+let activePlatforms=['Facebook'];
+
+function doLogin(){
+  const u=document.getElementById('username').value.trim();
+  const p=document.getElementById('password').value.trim();
+  const err=document.getElementById('login-error');
+  if((u==='admin'||u==='lynette.napitalai'||u==='donald.lemeki')&&p==='rnl2026'){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').classList.add('visible');
+    buildCalendar();
+  } else {
+    err.style.display='block';
+  }
+}
+
+function doLogout(){
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-screen').style.display='flex';
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+function showPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  el.classList.add('active');
+}
+
+function switchTab(btn,id){
+  btn.closest('.page').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.closest('.page').querySelectorAll('.tab-panel').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+function selectType(btn,type){
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedType=type;
+}
+
+function togglePlatform(btn){
+  btn.classList.toggle('on');
+  const label=btn.textContent.replace(/^[^\s]+\s/,'').trim();
+  if(btn.classList.contains('on')){if(!activePlatforms.includes(label))activePlatforms.push(label);}
+  else{activePlatforms=activePlatforms.filter(p=>p!==label);}
+}
+
+async function generatePost(){
+  const title=document.getElementById('story-title').value.trim();
+  const body=document.getElementById('story-body').value.trim();
+  const client=document.getElementById('story-client').value.trim();
+  const value=document.getElementById('story-value').value.trim();
+  const tone=document.getElementById('post-tone').value;
+  if(!title&&!body){showToast('Please fill in at least a title or story details first.');return;}
+  const btn=document.getElementById('gen-btn');
+  btn.disabled=true;
+  document.getElementById('gen-icon').innerHTML='<span class="spinner"></span>';
+  document.getElementById('gen-text').textContent='Generating...';
+  const platforms=activePlatforms.length?activePlatforms:['Facebook'];
+  const prompt=`You are a social media writer for R. Napitalai Limited (RNL), one of Papua New Guinea's leading civil and structural engineering firms. Write ${platforms.length} social media post${platforms.length>1?'s':''} for the following platforms: ${platforms.join(', ')}.
+
+Story type: ${selectedType}
+Title: ${title||'(not provided)'}
+Details: ${body||'(not provided)'}
+${client?'Client / Location: '+client:''}
+${value?'Project value: '+value:''}
+Tone: ${tone}
+
+Rules:
+- Write a separate post for each platform listed, clearly labelled
+- Facebook: 2-4 sentences, warm and community-focused, include 3-5 relevant hashtags
+- Instagram: punchy 1-2 sentences, heavy hashtags (8-10), emoji-friendly
+- LinkedIn: professional, 3-5 sentences, no hashtags, mention credentials and scale
+- X: max 240 characters, punchy, 2-3 hashtags
+- Always mention "R. Napitalai Limited" or "RNL" and reference PNG engineering
+- Include relevant hashtags like #PNG #PNGEngineering #NapitalaiEngineers #RNL #CivilEngineering
+- Keep it authentic to a PNG engineering firm
+
+Return just the posts, each starting with the platform name in bold like **Facebook:** then the post text.`;
+  try{
+    const response=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,messages:[{role:"user",content:prompt}]})});
+    const data=await response.json();
+    const text=data.content.map(i=>i.text||'').join('');
+    renderGeneratedPosts(text);
+  }catch(e){
+    renderGeneratedPosts('⚠️ Could not reach the AI service. Please check your connection and try again.');
+  }
+  btn.disabled=false;
+  document.getElementById('gen-icon').textContent='✨';
+  document.getElementById('gen-text').textContent='Auto-Generate Social Posts';
+}
+
+function renderGeneratedPosts(text){
+  document.getElementById('posts-container').innerHTML=`
+    <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#1a9e5c;margin-bottom:12px;">✅ Posts generated — review and schedule</div>
+    <div style="background:#f0faf5;border:1.5px solid #86efac;padding:1.2rem;">
+      <div style="white-space:pre-wrap;font-size:13px;line-height:1.8;color:var(--text);">${escHtml(text)}</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap;">
+      <button class="btn-copy" onclick="copyPost()">📋 Copy All Posts</button>
+      <button class="btn-schedule" onclick="schedulePost()">📅 Schedule Posts</button>
+      <button class="btn-outline btn-sm" style="cursor:pointer;" onclick="generatePost()">↺ Regenerate</button>
+    </div>`;
+}
+
+function escHtml(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');}
+
+function copyPost(){
+  const el=document.querySelector('#posts-container [style*="pre-wrap"]');
+  if(el)navigator.clipboard.writeText(el.innerText).then(()=>showToast('Posts copied to clipboard!'));
+}
+
+function schedulePost(){showToast('Posts saved to Content Calendar — open Calendar to set date/time.');}
+
+function buildCalendar(){
+  const grid=document.getElementById('cal-grid');
+  if(!grid)return;
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const scheduled={4:'Telikom Milestone',11:'TVET Update',18:'Team – Donald',25:'New Project'};
+  let html=days.map(d=>`<div class="cal-header">${d}</div>`).join('');
+  for(let i=0;i<2;i++)html+=`<div class="cal-day"></div>`;
+  for(let d=1;d<=31;d++){const has=scheduled[d];html+=`<div class="cal-day${has?' has-post':''}"><div class="cal-day-num">${d}</div>${has?`<div class="cal-post-dot">${has}</div>`:''}</div>`;}
+  grid.innerHTML=html;
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
